@@ -16,7 +16,7 @@
         private string CompleteMessage()
         {
             return $"From: {name} <{email}> send:\n\n" +
-                $"{message}";
+                $"{_message}";
         }
         private static string ValidateMessage(string s)
         {

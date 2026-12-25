@@ -28,7 +28,11 @@ function NavBar() {
 
     return (
         <AppBar sx={{ backgroundColor: "white" }}>
-            <Box ml={5} mr={5}>
+            <Box
+                sx={{
+                    ml: 5,
+                    mr: 5
+                }}>
                 <Toolbar sx={{ justifyContent: "space-between" }}>
                     <Button onClick={handleButtonClick} sx={{
                         color: "#2B6048",
@@ -65,7 +69,9 @@ function NavBar() {
                                                     }
                                                 }}
                                         >
-                                            <Typography variant="subtitle1" display="block">
+                                            <Typography variant="subtitle1" sx={{
+                                                display: "block"
+                                            }}>
                                                 Kontakt
                                             </Typography>
                                         </Button>
@@ -79,7 +85,9 @@ function NavBar() {
                                                     }
                                                 }}
                                         >
-                                            <Typography variant="subtitle1" display="block">
+                                            <Typography variant="subtitle1" sx={{
+                                                display: "block"
+                                            }}>
                                                 Rozcestník
                                             </Typography>
                                         </Button>
@@ -88,7 +96,11 @@ function NavBar() {
                             </>
                         )
                         : (
-                            <Box gap={1} sx={{display: 'flex'}}>
+                            <Box
+                                sx={{
+                                    gap: 1,
+                                    display: 'flex'
+                                }}>
                                 <Button onClick={handleContactClick}
                                         sx={{
                                             color: "#2B6048",
@@ -98,7 +110,9 @@ function NavBar() {
                                             }
                                         }}
                                 >
-                                    <Typography variant="subtitle1" display="block">
+                                    <Typography variant="subtitle1" sx={{
+                                        display: "block"
+                                    }}>
                                         Kontakt
                                     </Typography>
                                 </Button>
@@ -111,7 +125,9 @@ function NavBar() {
                                             }
                                         }}
                                 >
-                                    <Typography variant="subtitle1" display="block">
+                                    <Typography variant="subtitle1" sx={{
+                                        display: "block"
+                                    }}>
                                         Rozcestník
                                     </Typography>
                                 </Button>
@@ -120,7 +136,7 @@ function NavBar() {
                 </Toolbar>
             </Box>
         </AppBar>
-    )
+    );
 }
 
 export default NavBar;

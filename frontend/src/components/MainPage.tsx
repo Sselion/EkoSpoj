@@ -29,31 +29,67 @@ function MainPage({ categories }: MainPageProps) {
                         {name}
                     </Typography>
                     {about1 &&
-                        (<Typography variant="h6" px="5%" mt={2} sx={{ whiteSpace: "pre-line" }}>
+                        (<Typography
+                        variant="h6"
+                        sx={{
+                            px: "5%",
+                            mt: 2,
+                            whiteSpace: "pre-line"
+                        }}>
                             {about1}
                         </Typography>)
                     }
                 </Paper>
             </Box>
-            <Box display="flex" sx={{ p: 3, textAlign: "center", maxWidth: "900px", margin: '0 auto' }}>
-                <Grid container mt={0}>
-                    <Grid item xs={12}>
+            <Box
+                sx={{
+                    display: "flex",
+                    p: 3,
+                    textAlign: "center",
+                    maxWidth: "900px",
+                    margin: '0 auto'
+                }}>
+                <Grid container sx={{
+                    width: '100%',
+                    mt: 0
+                }}>
+                    <Grid size={12}>
                         <Typography variant="h3" sx={{ mb: 2.5 }}>
                             Kategorie projektů
                         </Typography>
                     </Grid>
                     {categories.length > 0 ? (
                         categories.map((category, index) => (
-                                <Grid key={category.shortName} item xs={12} sm={6} md={4} justifyContent="center"
-                                      alignItems="center" sx={{ display: "flex" }}>
+                                <Grid
+                                    key={category.shortName}
+                                    size={{
+                                        xs: 12,
+                                        sm: 6,
+                                        md: 4
+                                    }}
+                                    sx={{
+                                        justifyContent: "center",
+                                        alignItems: "center",
+                                        display: "flex"
+                                    }}>
                                     <CategoryButton key={index} name={category.name} shortName={category.shortName}/>
                                 </Grid>
                             )
                         )
                     ) : (
                         skeletons.map((skeleton: number) => (
-                            <Grid key={skeleton} item xs={12} sm={6} md={4} justifyContent="center"
-                                  alignItems="center" sx={{ display: "flex" }}>
+                            <Grid
+                                key={skeleton}
+                                size={{
+                                    xs: 12,
+                                    sm: 6,
+                                    md: 4
+                                }}
+                                sx={{
+                                    justifyContent: "center",
+                                    alignItems: "center",
+                                    display: "flex"
+                                }}>
                                 <Skeleton variant="rounded" width={250} height={112}
                                           sx={{ mb: 2.5, borderRadius: "10px" }}/>
                             </Grid>
@@ -62,7 +98,7 @@ function MainPage({ categories }: MainPageProps) {
                 </Grid>
             </Box>
         </>
-    )
+    );
 }
 
 export default MainPage;

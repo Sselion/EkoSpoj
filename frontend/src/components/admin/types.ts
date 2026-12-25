@@ -1,6 +1,6 @@
 
 export interface LoginFormData {
-    name: string;
+    email: string;
     password: string;
 }
 
@@ -14,34 +14,49 @@ export interface NavButtonProps {
 }
 
 export interface AdminProps {
-    categories: Record<string, any>[];
-    fetchCategories: () => void;
-}
-
-export interface ProjectFormProps {
-    categoryArr:string[];
-    projectTags: string[];
-    type: string;
+    onDataChange: () => void;
 }
 
 export interface RemoveButtonProps {
     removeItem: () => void;
-    type: string;
+    disabled: boolean;
 }
 
-export interface NewCategory {
+export type FormType = "Přidat" | "Upravit" | "Smazat";
+
+export interface Item {
+    id: number;
     name: string;
+}
+
+export interface Category extends Item {
     shortName: string;
 }
 
-export interface ProjectFormData {
-    name?: string;
-    shortDescription?: string;
-    description?: string;
-    projectLogoPath?: string;
-    web?: string;
+export interface Contact {
+    typeName: string;
+    value: string;
 }
 
-export interface Type {
-    type: string;
+export interface Project extends Item {
+    shortDescription: string;
+    description: string;
+    logoPath: string;
+    tags: string[];
+    /** shortNames of the categories */
+    categories: string[];
+    contacts: Contact[];
+}
+
+export interface AdminData {
+    categories: Category[];
+    tags: Item[];
+    projects: Project[];
+    contactTypes: Item[];
+}
+
+export interface FormProps {
+    type: FormType;
+    data: AdminData;
+    onChanged: () => void;
 }

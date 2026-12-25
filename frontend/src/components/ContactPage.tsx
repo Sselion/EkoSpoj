@@ -31,7 +31,7 @@ function ContactPage() {
     const handleSubmit = (e: React.FormEvent) => {
         e.preventDefault();
 
-        fetch("https://ekospoj.cz/api/MessageSend", {
+        fetch("/api/MessageSend", {
             method: 'POST',
             headers: {
                 'Content-Type': 'application/json',
@@ -68,8 +68,15 @@ function ContactPage() {
                 <Box sx={{ textAlign: "center", mb: 2 }}>
                     <Typography variant="h4">Kontaktní formulář</Typography>
                 </Box>
-                <Stack direction="row" flexWrap="wrap">
-                    <Box flexGrow={1} mr={{ sm: 1 }} sx={{ mb: 2 }}>
+                <Stack direction="row" sx={{
+                    flexWrap: "wrap"
+                }}>
+                    <Box
+                        sx={{
+                            flexGrow: 1,
+                            mr: { sm: 1 },
+                            mb: 2
+                        }}>
                         <TextField
                             id="contact-name"
                             label="Jméno"
@@ -79,7 +86,11 @@ function ContactPage() {
                             value={formData.name}
                         />
                     </Box>
-                    <Box flexGrow={1} sx={{ mb: 2 }}>
+                    <Box
+                        sx={{
+                            flexGrow: 1,
+                            mb: 2
+                        }}>
                         <TextField
                             id="contact-email"
                             label="E-mail"
@@ -119,20 +130,22 @@ function ContactPage() {
                             }
                         }}
                 >
-                    <Typography variant="subtitle1" display="block">
+                    <Typography variant="subtitle1" sx={{
+                        display: "block"
+                    }}>
                         Odeslat
                     </Typography>
                 </Button>
                 {(isSubmitted || isErrored) && (
                     <Box sx={{ mt: 1 }}>
-                        <Typography color={isErrored ? "red" : "black"}>
+                        <Typography sx={{ color: isErrored ? "red" : "black" }}>
                             { isErrored ? "Chyba při odesílání!" : "Zpráva byla odeslána!"}
                         </Typography>
                     </Box>
                 )}
             </Paper>
         </Box>
-    )
+    );
 }
 
 export default ContactPage;

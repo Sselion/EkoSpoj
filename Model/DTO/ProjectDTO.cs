@@ -18,7 +18,7 @@ namespace Ekospoj.Model
             Name = project.Name;
             Description = project.Description;
             ShortDescription = project.ShortDescription;
-            ProjectLogoPath = "/images/"+project.logoPath;
+            ProjectLogoPath = project.logoPath == "" ? "" : "/images/" + project.logoPath;
             SetTagsName(project.Tags);
             SetCategorisName(project.Categories);
             SetContacts(project.Contacts);

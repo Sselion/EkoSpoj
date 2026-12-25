@@ -1,9 +1,10 @@
-﻿using Ekospoj.Data;
+using System.ComponentModel.DataAnnotations;
 
 namespace Ekospoj.Model.DTO.Requests
 {
     public class AddTagRequestDTO
     {
-        public string Name { get; set; }
+        [Required(ErrorMessage = "Vyplňte název tagu.")]
+        public string Name { get; set; } = "";
     }
 }

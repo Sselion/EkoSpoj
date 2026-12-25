@@ -182,7 +182,6 @@ orleans.codegen.cs
 
 */node_modules
 /frontend/dist
-package-lock.json
 
 # RIA/Silverlight projects
 Generated_Code/
@@ -235,6 +234,7 @@ _Pvt_Extensions
 
 # Intellij IDEA
 .idea
-/Migrations
+appsettings.Production.json
+/uploads/
 /Controllers/ReadCsvController.cs
 /Controllers/CreateControler.cs

@@ -33,12 +33,20 @@ interface ProjectModalProps {
 function ProjectModal({ handleClose, isOpen, project }: ProjectModalProps) {
     return (
         <Dialog open={isOpen} onClose={handleClose} sx={{ borderRadius: "20px" }}>
-            <Box pb={3} px={5}>
-                <Box mt={1} mb={2} sx={{
-                    display: "flex", flexDirection: "row",
-                    justifyContent: "flex-start",
-                    flexWrap: "wrap",
+            <Box
+                sx={{
+                    pb: 3,
+                    px: 5
                 }}>
+                <Box
+                    sx={{
+                        mt: 1,
+                        mb: 2,
+                        display: "flex",
+                        flexDirection: "row",
+                        justifyContent: "flex-start",
+                        flexWrap: "wrap"
+                    }}>
                     {project.tagsName.map((category: string) => (
                         <ProjectTag key={category} tag={category}/>
                     ))}
@@ -46,7 +54,12 @@ function ProjectModal({ handleClose, isOpen, project }: ProjectModalProps) {
                 <Typography variant="h3" sx={{ textAlign: "center" }}>
                     {project.name}
                 </Typography>
-                <Box mt={2} sx={{ display: "flex", justifyContent: "center" }}>
+                <Box
+                    sx={{
+                        mt: 2,
+                        display: "flex",
+                        justifyContent: "center"
+                    }}>
                     {project.contacts.map((contact: Record<string, any>, index: number) => (
                         <Tooltip title={contact.typeName} key={`${contact.typeName}-${index}`}>
                             <a key={contact.value} href={contact.value} target="_blank" rel="noopener noreferrer"
@@ -62,7 +75,11 @@ function ProjectModal({ handleClose, isOpen, project }: ProjectModalProps) {
                         </Tooltip>
                     ))}
                 </Box>
-                <Box mt={2} mb={3}>
+                <Box
+                    sx={{
+                        mt: 2,
+                        mb: 3
+                    }}>
                     <Typography variant="body1" style={{ textAlign: 'justify' }}>
                         {project.description}
                     </Typography>
@@ -92,7 +109,7 @@ function ProjectModal({ handleClose, isOpen, project }: ProjectModalProps) {
                 </Box>
             </Box>
         </Dialog>
-    )
+    );
 }
 
 export default ProjectModal;

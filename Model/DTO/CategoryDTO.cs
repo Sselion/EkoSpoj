@@ -12,21 +12,5 @@ namespace Ekospoj.Model
             Name = category.Name;
             ShortName = category.ShortName;
         }
-
-        public CategoryDTO(AddCategoryRequestDTO category)
-        {
-            Name = category.Name;
-            ShortName = category.ShortName;
-        }
-
-        public Category CreateDatabaseObject()
-        {
-            Category cat = new Category()
-            {
-                Name = this.Name,
-                ShortName = this.ShortName,
-            };
-            return cat;
-        }
     }
 }

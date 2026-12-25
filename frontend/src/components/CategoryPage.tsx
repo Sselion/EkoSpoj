@@ -27,15 +27,15 @@ function CategoryPage({ categories, projects }: CategoryPageProps) {
     return (
         <>
             <Box sx={{ display: "flex", flexDirection: 'row', mt: 11 }}>
-                <Grid container spacing={1} sx={{ justifyContent: 'center' }}>
+                <Grid container spacing={1} sx={{ width: '100%', justifyContent: 'center' }}>
                     {categories.length > 0 ? (
                         categories.map((category, index) => (
-                            <Grid key={category.shortName} item>
+                            <Grid key={category.shortName}>
                                 <NavTag category={category}/>
                             </Grid>
                         ))
                     ) : (
-                        <Grid container item xs={12} sx={{ justifyContent: 'center' }}>
+                        <Grid container sx={{ justifyContent: 'center' }} size={12}>
                             <Skeleton variant="rounded" height={50}
                                       sx={{ borderRadius: "20px", width: "65%", height: "36px" }}/>
                         </Grid>
@@ -55,15 +55,33 @@ function CategoryPage({ categories, projects }: CategoryPageProps) {
                     {foundCategory?.name}
                 </Typography>
             </Box>
-            <Box display="flex"
-                 sx={{ p: 3, textAlign: "center", maxWidth: "70%", margin: '0 auto', mt: 0, flexDirection: 'column' }}>
+            <Box
+                sx={{
+                    display: "flex",
+                    p: 3,
+                    textAlign: "center",
+                    maxWidth: "70%",
+                    margin: '0 auto',
+                    mt: 0,
+                    flexDirection: 'column'
+                }}>
                 <Box sx={{ display: "flex", textAlign: "center" }}>
-                    <Grid container spacing={1} sx={{ justifyContent: "center" }}>
+                    <Grid container spacing={1} sx={{ width: '100%', justifyContent: "center" }}>
                         {projects.length > 0 ? (
                             categoryProjects.map((project, index) => (
-                                <Grid key={project.name} item xs={12} md={6} lg={4} xl={3} justifyContent="center"
-                                      alignItems="center"
-                                      sx={{ display: "flex" }}>
+                                <Grid
+                                    key={project.name}
+                                    size={{
+                                        xs: 12,
+                                        md: 6,
+                                        lg: 4,
+                                        xl: 3
+                                    }}
+                                    sx={{
+                                        justifyContent: "center",
+                                        alignItems: "center",
+                                        display: "flex"
+                                    }}>
                                     <ProjectCard project={project}/>
                                 </Grid>))
                         ) : (
@@ -79,7 +97,7 @@ function CategoryPage({ categories, projects }: CategoryPageProps) {
                 </Box>
             </Box>
         </>
-    )
+    );
 }
 
 export default CategoryPage;

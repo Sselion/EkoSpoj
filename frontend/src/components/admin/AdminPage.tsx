@@ -1,4 +1,4 @@
-import React, { useEffect, useState } from "react";
+import React, { useCallback, useEffect, useState } from "react";
 import {
     Box,
     Grid,
@@ -8,52 +8,67 @@ import {
 } from "@mui/material";
 import LoginForm from "./LoginForm";
 import NavButton from "./NavButton";
-import { AdminProps } from "./types";
+import { AdminData, AdminProps, Category, FormType, Item, Project } from "./types";
+import { admApi } from "./api";
 import CategoryForm from "./CategoryForm";
 import ProjectForm from "./ProjectForm";
 import TagForm from "./TagForm";
 import SubNavButton from "./SubNavButton";
 
-function AdminPage({ categories, fetchCategories }: AdminProps) {
-    const [isLogged, setIsLogged] = useState(true);
-    const [categoryArr, setCategoryArr] = useState<string[]>([]);
+function AdminPage({ onDataChange }: AdminProps) {
+    const [isLogged, setIsLogged] = useState<boolean | null>(null);
+    const [data, setData] = useState<AdminData>({ categories: [], tags: [], projects: [], contactTypes: [] });
     const [selectedForm, setSelectedForm] = useState<number>(0);
-    const [projectTags, setProjectTags] = useState<string[]>([]);
     const [selection, setSelection] = useState<number>(0);
-    const [selectedType, setSelectedType] = useState<string>('');
+    const [selectedType, setSelectedType] = useState<FormType>('Přidat');
 
     useEffect(() => {
-        setCategoryArr(categories.map(category => category.name))
-    }, [categories]);
-
-
-    useEffect(() => {
-        fetch("https://ekospoj.cz/adm/AdmTag", {
-            method: 'GET',
-        })
-            .then(response => {
-                if (!response.ok) {
-                    throw new Error('Network response was not ok');
-                }
-                return response.json();
-            })
-            .then(json => {
-                setProjectTags(json.map((tag: Record<string, string>) => tag.name));
-            })
-            .catch(error => {
-                window.alert(error);
-            });
+        fetch("/api/Auth/me")
+            .then(response => setIsLogged(response.ok))
+            .catch(() => setIsLogged(false));
     }, []);
 
-// TODO: create login function
+    const loadData = useCallback(async () => {
+        try {
+            const [categories, tags, projects, contactTypes] = await Promise.all([
+                admApi<Category[]>("AdmCategory"),
+                admApi<Item[]>("AdmTag"),
+                admApi<Project[]>("AdmProject"),
+                admApi<Item[]>("AdmContactType"),
+            ]);
+            setData({ categories, tags, projects, contactTypes });
+        } catch (error) {
+            window.alert((error as Error).message);
+        }
+    }, []);
+
+    useEffect(() => {
+        if (isLogged) loadData();
+    }, [isLogged, loadData]);
+
+    const handleChanged = () => {
+        loadData();
+        onDataChange();
+    };
+
     function handleLogin() {
         setIsLogged(true);
     }
     function handleLogout() {
-        setIsLogged(false);
+        fetch("/api/Auth/logout", { method: 'POST' })
+            .then(response => {
+                // 401 means the session has already expired
+                if (!response.ok && response.status !== 401) {
+                    throw new Error('Odhlášení se nezdařilo');
+                }
+                setIsLogged(false);
+            })
+            .catch(error => {
+                window.alert(error);
+            });
     }
 
-    const handleSelectionClick= (selectionNumber: number, type: string) => {
+    const handleSelectionClick= (selectionNumber: number, type: FormType) => {
         setSelection(selectionNumber);
         setSelectedForm(0);
         setSelectedType(type);
@@ -64,7 +79,7 @@ function AdminPage({ categories, fetchCategories }: AdminProps) {
 
     return (
         <Box sx={{ textAlign: "center", maxWidth: "900px", margin: '0 auto', mb: 5 }}>
-            {!isLogged && (
+            {isLogged === false && (
                 <LoginForm handleLogin={handleLogin}/>
             )}
 
@@ -76,55 +91,58 @@ function AdminPage({ categories, fetchCategories }: AdminProps) {
                     textAlign: "center",
                     justifyContent: 'center'
                 }}>
-                    <Grid container columnSpacing={{ xs: 2 }} sx={{ justifyContent: 'center'}}>
-                        <Grid container columnSpacing={{ xs: 2 }} sx={{ justifyContent: 'center', mb: 2}}>
-                            <Grid item>
+                    <Box sx={{ textAlign: 'right', mb: 2 }}>
+                        <Button onClick={handleLogout} color="inherit">Odhlásit se</Button>
+                    </Box>
+                    <Grid container columnSpacing={{ xs: 2 }} sx={{ width: '100%', justifyContent: 'center'}}>
+                        <Grid container columnSpacing={{ xs: 2 }} sx={{ width: '100%', justifyContent: 'center', mb: 2}}>
+                            <Grid>
                                 <NavButton type="Přidat" onClick={() => handleSelectionClick(1, "Přidat")}/>
                             </Grid>
-                            <Grid item>
+                            <Grid>
                                 <NavButton type="Upravit" onClick={() => handleSelectionClick(2, "Upravit")} />
                             </Grid>
-                            <Grid item>
+                            <Grid>
                                 <NavButton type="Smazat" onClick={() => handleSelectionClick(3, "Smazat")}/>
                             </Grid>
 
                         </Grid>
 
                         {selection === 1 &&
-                        (<Grid container columnSpacing={{ xs: 2 }} sx={{ justifyContent: 'center' }}>
-                            <Grid item>
+                        (<Grid container columnSpacing={{ xs: 2 }} sx={{ width: '100%', justifyContent: 'center' }}>
+                            <Grid>
                                 <SubNavButton type="Přidat kategorii" onClick={() => handleDetailButtonClick(1)}/>
                             </Grid>
-                            <Grid item>
+                            <Grid>
                                 <SubNavButton type="Přidat tag" onClick={() => handleDetailButtonClick(2)}/>
                             </Grid>
-                            <Grid item>
+                            <Grid>
                                 <SubNavButton type="Přidat projekt" onClick={() => handleDetailButtonClick(3)}/>
                             </Grid>
                         </Grid>)
                         }
                         {selection === 2 &&
-                            (<Grid container columnSpacing={{ xs: 2 }} sx={{ justifyContent: 'center' }}>
-                                <Grid item>
+                            (<Grid container columnSpacing={{ xs: 2 }} sx={{ width: '100%', justifyContent: 'center' }}>
+                                <Grid>
                                     <SubNavButton type="Upravit kategorii" onClick={() => handleDetailButtonClick(1)}/>
                                 </Grid>
-                                <Grid item>
+                                <Grid>
                                     <SubNavButton type="Upravit tag" onClick={() => handleDetailButtonClick(2)}/>
                                 </Grid>
-                                <Grid item>
+                                <Grid>
                                     <SubNavButton type="Upravit projekt" onClick={() => handleDetailButtonClick(3)}/>
                                 </Grid>
                             </Grid>)
                         }
                         {selection === 3 &&
-                            (<Grid container columnSpacing={{ xs: 2 }} sx={{ justifyContent: 'center' }}>
-                                <Grid item>
+                            (<Grid container columnSpacing={{ xs: 2 }} sx={{ width: '100%', justifyContent: 'center' }}>
+                                <Grid>
                                     <SubNavButton type="Smazat kategorii" onClick={() => handleDetailButtonClick(1)}/>
                                 </Grid>
-                                <Grid item>
+                                <Grid>
                                     <SubNavButton type="Smazat tag" onClick={() => handleDetailButtonClick(2)}/>
                                 </Grid>
-                                <Grid item>
+                                <Grid>
                                     <SubNavButton type="Smazat projekt" onClick={() => handleDetailButtonClick(3)}/>
                                 </Grid>
                             </Grid>)
@@ -135,18 +153,16 @@ function AdminPage({ categories, fetchCategories }: AdminProps) {
                         <Stack direction="column"
                                sx={{ mt: 5, width: "100%", justifyContent: 'center', alignItems: 'center' }}>
                             <Paper sx={{ p: 3, px: 5, width: "600px" }}>
-                                <Stack spacing={2}>
-                                    {selectedForm === 1 && <CategoryForm type={selectedType}/>}
-                                    {selectedForm === 2 && <TagForm type={selectedType}/>}
-                                    {selectedForm === 3 && <ProjectForm type={selectedType} categoryArr={categoryArr} projectTags={projectTags}/>}
-                                </Stack>
+                                {selectedForm === 1 && <CategoryForm type={selectedType} data={data} onChanged={handleChanged}/>}
+                                {selectedForm === 2 && <TagForm type={selectedType} data={data} onChanged={handleChanged}/>}
+                                {selectedForm === 3 && <ProjectForm type={selectedType} data={data} onChanged={handleChanged}/>}
                             </Paper>
                         </Stack>
                     )}
                 </Box>
             )}
         </Box>
-    )
+    );
 }
 
 export default AdminPage;
