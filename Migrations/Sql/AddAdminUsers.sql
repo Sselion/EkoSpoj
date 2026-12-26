@@ -1,11 +1,16 @@
 -- Adds the tables for administrator accounts. Existing tables and data are not changed.
+-- InnoDB is set explicitly: the default engine on Forpsi is MyISAM, which has too short keys
+-- (error #1071) and ignores foreign keys.
 -- The production database was not created by migrations, so the history is created here and the
 -- first two migrations are recorded as applied. Check first that the structure matches them.
 CREATE TABLE IF NOT EXISTS `__EFMigrationsHistory` (
     `MigrationId` varchar(150) CHARACTER SET utf8mb4 NOT NULL,
     `ProductVersion` varchar(32) CHARACTER SET utf8mb4 NOT NULL,
     CONSTRAINT `PK___EFMigrationsHistory` PRIMARY KEY (`MigrationId`)
-) CHARACTER SET=utf8mb4;
+) ENGINE=InnoDB ROW_FORMAT=DYNAMIC CHARACTER SET=utf8mb4;
+
+-- Converts the table if an earlier attempt created it with the default engine.
+ALTER TABLE `__EFMigrationsHistory` ENGINE=InnoDB;
 
 INSERT IGNORE INTO `__EFMigrationsHistory` (`MigrationId`, `ProductVersion`)
 VALUES ('20240118204045_Update', '7.0.14'),
@@ -29,7 +34,7 @@ CREATE TABLE `AspNetUsers` (
     `LockoutEnabled` tinyint(1) NOT NULL,
     `AccessFailedCount` int NOT NULL,
     CONSTRAINT `PK_AspNetUsers` PRIMARY KEY (`Id`)
-) CHARACTER SET=utf8mb4;
+) ENGINE=InnoDB ROW_FORMAT=DYNAMIC CHARACTER SET=utf8mb4;
 
 CREATE TABLE `AspNetUserClaims` (
     `Id` int NOT NULL AUTO_INCREMENT,
@@ -38,7 +43,7 @@ CREATE TABLE `AspNetUserClaims` (
     `ClaimValue` longtext CHARACTER SET utf8mb4 NULL,
     CONSTRAINT `PK_AspNetUserClaims` PRIMARY KEY (`Id`),
     CONSTRAINT `FK_AspNetUserClaims_AspNetUsers_UserId` FOREIGN KEY (`UserId`) REFERENCES `AspNetUsers` (`Id`) ON DELETE CASCADE
-) CHARACTER SET=utf8mb4;
+) ENGINE=InnoDB ROW_FORMAT=DYNAMIC CHARACTER SET=utf8mb4;
 
 CREATE TABLE `AspNetUserLogins` (
     `LoginProvider` varchar(128) CHARACTER SET utf8mb4 NOT NULL,
@@ -47,7 +52,7 @@ CREATE TABLE `AspNetUserLogins` (
     `UserId` varchar(255) CHARACTER SET utf8mb4 NOT NULL,
     CONSTRAINT `PK_AspNetUserLogins` PRIMARY KEY (`LoginProvider`, `ProviderKey`),
     CONSTRAINT `FK_AspNetUserLogins_AspNetUsers_UserId` FOREIGN KEY (`UserId`) REFERENCES `AspNetUsers` (`Id`) ON DELETE CASCADE
-) CHARACTER SET=utf8mb4;
+) ENGINE=InnoDB ROW_FORMAT=DYNAMIC CHARACTER SET=utf8mb4;
 
 CREATE TABLE `AspNetUserTokens` (
     `UserId` varchar(255) CHARACTER SET utf8mb4 NOT NULL,
@@ -56,7 +61,7 @@ CREATE TABLE `AspNetUserTokens` (
     `Value` longtext CHARACTER SET utf8mb4 NULL,
     CONSTRAINT `PK_AspNetUserTokens` PRIMARY KEY (`UserId`, `LoginProvider`, `Name`),
     CONSTRAINT `FK_AspNetUserTokens_AspNetUsers_UserId` FOREIGN KEY (`UserId`) REFERENCES `AspNetUsers` (`Id`) ON DELETE CASCADE
-) CHARACTER SET=utf8mb4;
+) ENGINE=InnoDB ROW_FORMAT=DYNAMIC CHARACTER SET=utf8mb4;
 
 CREATE INDEX `IX_AspNetUserClaims_UserId` ON `AspNetUserClaims` (`UserId`);
 
@@ -66,7 +71,7 @@ CREATE INDEX `EmailIndex` ON `AspNetUsers` (`NormalizedEmail`);
 
 CREATE UNIQUE INDEX `UserNameIndex` ON `AspNetUsers` (`NormalizedUserName`);
 
-INSERT INTO `__EFMigrationsHistory` (`MigrationId`, `ProductVersion`)
+INSERT IGNORE INTO `__EFMigrationsHistory` (`MigrationId`, `ProductVersion`)
 VALUES ('20261222152321_AddAdminUsers', '9.0.23');
 
 COMMIT;
