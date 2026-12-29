@@ -14,6 +14,7 @@ import CategoryForm from "./CategoryForm";
 import ProjectForm from "./ProjectForm";
 import TagForm from "./TagForm";
 import SubNavButton from "./SubNavButton";
+import VisitStats from "./VisitStats";
 
 function AdminPage({ onDataChange }: AdminProps) {
     const [isLogged, setIsLogged] = useState<boolean | null>(null);
@@ -73,6 +74,10 @@ function AdminPage({ onDataChange }: AdminProps) {
         setSelectedForm(0);
         setSelectedType(type);
     }
+    const handleStatsClick = () => {
+        setSelection(4);
+        setSelectedForm(0);
+    };
     const handleDetailButtonClick = (formNumber: number) => {
         setSelectedForm(formNumber);
     };
@@ -105,7 +110,9 @@ function AdminPage({ onDataChange }: AdminProps) {
                             <Grid>
                                 <NavButton type="Smazat" onClick={() => handleSelectionClick(3, "Smazat")}/>
                             </Grid>
-
+                            <Grid>
+                                <NavButton type="Statistiky" onClick={handleStatsClick}/>
+                            </Grid>
                         </Grid>
 
                         {selection === 1 &&
@@ -148,6 +155,14 @@ function AdminPage({ onDataChange }: AdminProps) {
                             </Grid>)
                         }
                     </Grid>
+
+                    {selection === 4 && (
+                        <Stack direction="column" sx={{ width: "100%", alignItems: 'center' }}>
+                            <Paper sx={{ p: 3, px: 5, width: "600px", maxWidth: "100%" }}>
+                                <VisitStats/>
+                            </Paper>
+                        </Stack>
+                    )}
 
                     {selectedForm !== 0 && (
                         <Stack direction="column"

@@ -55,6 +55,18 @@ export interface AdminData {
     contactTypes: Item[];
 }
 
+export interface VisitSummary {
+    name: string;
+    today: number;
+    last30Days: number;
+    total: number;
+}
+
+export interface VisitStatsData {
+    site: VisitSummary;
+    categories: VisitSummary[];
+}
+
 export interface FormProps {
     type: FormType;
     data: AdminData;
