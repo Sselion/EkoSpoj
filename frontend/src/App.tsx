@@ -1,4 +1,4 @@
-import React, { useEffect, useState } from "react";
+import React, { lazy, Suspense, useEffect, useState } from "react";
 import { BrowserRouter as Router, Route, Routes } from 'react-router-dom';
 import MainPage from "./components/MainPage";
 import CategoryPage from "./components/CategoryPage";
@@ -7,8 +7,9 @@ import "./styles.css"
 import ErrorPage from "./components/ErrorPage";
 import Footer from "./components/Footer";
 import NavBar from "./components/NavBar";
-import AdminPage from "./components/admin/AdminPage";
-import LoginForm from "./components/admin/LoginForm";
+
+// Downloaded only when /admin is opened, visitors do not need it.
+const AdminPage = lazy(() => import("./components/admin/AdminPage"));
 
 function App() {
     const [categoryData, setCategoryData] = useState<Record<string, any>[]>([]);
@@ -66,7 +67,7 @@ function App() {
                 <Route path="/category/:categoryName"
                        element={<CategoryPage categories={categoryData} projects={projectData}/>}/>
                 <Route path="/contact" element={<ContactPage/>}/>
-                <Route path="/admin" element={<AdminPage onDataChange={fetchData}/>}/>
+                <Route path="/admin" element={<Suspense><AdminPage onDataChange={fetchData}/></Suspense>}/>
                 <Route path="*" element={<ErrorPage/>}/>
             </Routes>
             <Footer/>
