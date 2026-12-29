@@ -15,7 +15,7 @@ function App() {
     const [projectData, setProjectData] = useState<Record<string, any>[]>([]);
 
     function fetchCategories() {
-        fetch("https://ekospoj.cz/api/Categories", {
+        fetch("/api/Categories", {
             method: 'GET',
         })
             .then(response => {
@@ -32,10 +32,8 @@ function App() {
             });
     }
 
-    useEffect(() => {
-        fetchCategories();
-
-        fetch("https://ekospoj.cz/api/Projects", {
+    function fetchProjects() {
+        fetch("/api/Projects", {
             method: 'GET',
 
         })
@@ -51,7 +49,14 @@ function App() {
             .catch(error => {
                 window.alert(error);
             });
-    }, []);
+    }
+
+    function fetchData() {
+        fetchCategories();
+        fetchProjects();
+    }
+
+    useEffect(fetchData, []);
 
     return (
         <Router>
@@ -61,7 +66,7 @@ function App() {
                 <Route path="/category/:categoryName"
                        element={<CategoryPage categories={categoryData} projects={projectData}/>}/>
                 <Route path="/contact" element={<ContactPage/>}/>
-                <Route path="/admin" element={<AdminPage categories={categoryData} fetchCategories={fetchCategories}/>}/>
+                <Route path="/admin" element={<AdminPage onDataChange={fetchData}/>}/>
                 <Route path="*" element={<ErrorPage/>}/>
             </Routes>
             <Footer/>

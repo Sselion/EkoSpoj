@@ -15,12 +15,5 @@ namespace Ekospoj.Model
             Value = contact.Value;
             IconPath = contact.ContactType.IconPath;
         }
-
-        public ContactDTO(AddContactRequestDTO contact)
-        {
-            TypeName = contact.TypeName;
-            Value = contact.Value;
-            IconPath = "default.png";
-        }
     }
 }

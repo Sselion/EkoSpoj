@@ -12,31 +12,47 @@ import {
 } from "@mui/material";
 
 
-import { ProjectFormProps, ProjectFormData } from "./types";
+import { Contact, FormProps } from "./types";
+import { admApi } from "./api";
+import FormShell, { fieldSx, isFormDisabled } from "./FormShell";
+import LogoField from "./LogoField";
 import RemoveButton from "./RemoveButton";
 
+const emptyForm = { name: "", shortDescription: "", description: "", logoPath: "", web: "" };
 
-function ProjectForm({ categoryArr, projectTags, type }: ProjectFormProps) {
+function ProjectForm({ type, data, onChanged }: FormProps) {
+    const [selectedId, setSelectedId] = useState<number | null>(null);
     const [selectedCategories, setSelectedCategories] = useState<string[]>([]);
     const [selectedTags, setSelectedTags] = useState<string[]>([]);
     const [selectedContactType, setSelectedContactType] = useState<string>('');
-    const [addedContacts, setAddedContacts] = useState<string[]>([]);
-    const [formData, setFormData] = useState<ProjectFormData>({
-        name: "",
-        shortDescription: "",
-        description: "",
-        projectLogoPath: "",
-        web: ""
-    });
-    const [contactData, setContactData] = useState<Record<string, string>>({});
-    const [isErrored, setIsErrored] = useState<boolean>(false);
-    const [isSubmitted, setIsSubmitted] = useState<boolean>(false);
+    const [contacts, setContacts] = useState<Contact[]>([]);
+    const [formData, setFormData] = useState(emptyForm);
+    const [logoFile, setLogoFile] = useState<File | null>(null);
+    const disabled = isFormDisabled(type, selectedId);
+
+    const handleSelect = (id: number | null) => {
+        const project = data.projects.find(item => item.id === id);
+        // the first web address has its own field, everything else is in the list
+        const web = project?.contacts.find(contact => contact.typeName === "Web");
+
+        setSelectedId(id);
+        setFormData(project ? {
+            name: project.name,
+            shortDescription: project.shortDescription,
+            description: project.description,
+            logoPath: project.logoPath,
+            web: web?.value ?? ""
+        } : emptyForm);
+        setLogoFile(null);
+        setSelectedTags(project?.tags ?? []);
+        setSelectedCategories(project?.categories ?? []);
+        setContacts(project?.contacts.filter(contact => contact !== web) ?? []);
+        setSelectedContactType("");
+    };
 
     const handleFormChange = (event: React.ChangeEvent<HTMLInputElement>) => {
-        event.preventDefault();
         const { name, value } = event.target;
-
-        setFormData((prevValue: ProjectFormData) => ({ ...prevValue, [name]: value }))
+        setFormData(prevValue => ({ ...prevValue, [name]: value }));
     };
 
     const handleCategoryChange = (event: SelectChangeEvent<typeof selectedCategories>) => {
@@ -53,118 +69,71 @@ function ProjectForm({ categoryArr, projectTags, type }: ProjectFormProps) {
         );
     };
 
-    const handleContactTypeChange = (event: SelectChangeEvent<typeof selectedContactType>) => {
-        const value = event.target.value;
-        setSelectedContactType(value);
-    };
-
-    const handleContactChange = (event: React.ChangeEvent<HTMLInputElement>) => {
-        event.preventDefault();
-        const { name, value } = event.target;
-        setContactData(prevValue => ({
-            ...prevValue,
-            [name]: value
-        }));
-    };
-
     const handleContactAdd = () => {
-        if (selectedContactType && !addedContacts.includes(selectedContactType)) {
-            const contact = selectedContactType;
+        if (selectedContactType) {
+            setContacts(prevContacts => [...prevContacts, { typeName: selectedContactType, value: "" }]);
             setSelectedContactType("");
-            setAddedContacts(prevContacts => [...prevContacts, selectedContactType]);
         }
     };
 
-    const handleContactRemove = (contact: string) => {
-        setAddedContacts(prevValue => prevValue.filter(addedContacts => addedContacts !== contact));
-        setSelectedContactType("");
-        setContactData(prevValue => ({
-            ...prevValue,
-            [contact]: ""
-        }));
+    const handleContactChange = (index: number, value: string) => {
+        setContacts(prevContacts => prevContacts.map((contact, i) => i === index ? { ...contact, value } : contact));
     };
 
-    const handleSubmit = (event: React.MouseEvent<HTMLButtonElement>) => {
-        event.preventDefault();
-        if(formData.name !== "") {
+    const handleContactRemove = (index: number) => {
+        setContacts(prevContacts => prevContacts.filter((_, i) => i !== index));
+    };
 
-        const formattedContacts = Object.entries(contactData).map(([key, value]) => ({
-            TypeName: key,
-            Value: value
-        }));
-        const newProjectData =
-            {
-                Name: formData.name,
-                Description: formData.description,
-                ShortDescription: formData.shortDescription,
-                logoPath: formData.projectLogoPath,
-                Tags: selectedTags,
-                Categories: selectedCategories,
-                Contacts: formattedContacts
-            };
-        console.log(newProjectData);
-        setFormData({
-            name: "",
-            shortDescription: "",
-            description: "",
-            projectLogoPath: "",
-            web: ""
-        });
-        setSelectedTags([]);
-        setSelectedCategories([]);
-        setContactData({});
+    const handleSubmit = async () => {
+        const { web, ...texts } = formData;
 
-        fetch("https://ekospoj.cz/adm/AdmProject", {
-            method: "POST",
-            headers: {
-                'Content-Type': 'application/json',
-            },
-            body: JSON.stringify(newProjectData),
-        })
-            .then(response => {
-                if (!response.ok) {
-                    throw new Error('Chyba při odesílání');
-                }
-                return response.json();
-            })
-            .then(json => {
-                setFormData({
-                    name: "",
-                    shortDescription: "",
-                    description: "",
-                    projectLogoPath: "",
-                    web: ""
-                });
-                setSelectedTags([]);
-                setSelectedCategories([]);
-                setContactData({});
-                setIsErrored(false);
-                setIsSubmitted(true);
-            })
-            .catch(error => {
-                console.error('An error occurred:', error.message);
-                setIsSubmitted(false);
-                setIsErrored(true);
-            });
+        if (logoFile && type !== "Smazat") {
+            if (logoFile.size > 5 * 1024 * 1024) throw new Error("Logo může mít nejvýše 5 MB.");
+
+            const upload = new FormData();
+            upload.append("file", logoFile);
+            const { logoPath } = await admApi<{ logoPath: string }>("AdmLogo", "POST", upload);
+
+            // keep the path, so that a retry after a failed save does not upload the file again
+            texts.logoPath = logoPath;
+            setLogoFile(null);
+            setFormData(prevValue => ({ ...prevValue, logoPath }));
         }
+
+        const project = {
+            ...texts,
+            tags: selectedTags,
+            categories: selectedCategories,
+            contacts: [{ typeName: "Web", value: web }, ...contacts]
+                .filter(contact => contact.value.trim() !== "")
+                .map(({ typeName, value }) => ({ typeName, value })),
+        };
+
+        if (type === "Přidat") await admApi("AdmProject", "POST", project);
+        if (type === "Upravit") await admApi("AdmProject", "PUT", { id: selectedId, ...project });
+        if (type === "Smazat") await admApi(`AdmProject/${selectedId}`, "DELETE");
+        onChanged();
     };
 
+    const availableContactTypes = data.contactTypes.filter(({ name }) =>
+        name !== "Web" && !contacts.some(contact => contact.typeName === name));
 
-    const contactTypes = ["Facebook", "Youtube", "Instagram", "X", "LinkedIn", "TikTok"];
+    const categoryLabel = (shortName: string) =>
+        data.categories.find(category => category.shortName === shortName)?.name ?? shortName;
 
     return (
-        <>
-            <Typography variant="h4" display="block" gutterBottom>
-                {type} projekt
-            </Typography>
+        <FormShell type={type} noun="projekt" items={data.projects} selectedId={selectedId}
+                   onSelect={handleSelect} onSubmit={handleSubmit}
+                   deleteWarning="Smažou se i jeho kontakty a nejde to vrátit zpět.">
             <TextField
                 label="Název projektu"
                 name="name"
                 fullWidth
+                required
                 value={formData.name}
                 onChange={handleFormChange}
-                disabled={type === 'Smazat'}
-                sx={{ backgroundColor: type === 'Smazat' ? '#f5f5f5' : 'transparent' }}
+                disabled={disabled}
+                sx={fieldSx(disabled)}
             />
             <TextField
                 label="Krátký popisek"
@@ -173,8 +142,8 @@ function ProjectForm({ categoryArr, projectTags, type }: ProjectFormProps) {
                 multiline
                 value={formData.shortDescription}
                 onChange={handleFormChange}
-                disabled={type === 'Smazat'}
-                sx={{ backgroundColor: type === 'Smazat' ? '#f5f5f5' : 'transparent' }}
+                disabled={disabled}
+                sx={fieldSx(disabled)}
             />
             <TextField
                 label="Popisek"
@@ -183,17 +152,18 @@ function ProjectForm({ categoryArr, projectTags, type }: ProjectFormProps) {
                 multiline
                 value={formData.description}
                 onChange={handleFormChange}
-                disabled={type === 'Smazat'}
-                sx={{ backgroundColor: type === 'Smazat' ? '#f5f5f5' : 'transparent' }}
+                disabled={disabled}
+                sx={fieldSx(disabled)}
             />
-            <TextField
-                label="Cesta k logu"
-                name="projectLogoPath"
-                fullWidth
-                value={formData.projectLogoPath}
-                onChange={handleFormChange}
-                disabled={type === 'Smazat'}
-                sx={{ backgroundColor: type === 'Smazat' ? '#f5f5f5' : 'transparent' }}
+            <LogoField
+                logoPath={formData.logoPath}
+                file={logoFile}
+                disabled={disabled}
+                onFileChange={setLogoFile}
+                onRemove={() => {
+                    setLogoFile(null);
+                    setFormData(prevValue => ({ ...prevValue, logoPath: "" }));
+                }}
             />
             <FormControl>
                 <InputLabel id="admin-tag-input">Tagy</InputLabel>
@@ -205,10 +175,10 @@ function ProjectForm({ categoryArr, projectTags, type }: ProjectFormProps) {
                     onChange={handleTagChange}
                     input={<OutlinedInput label="Tagy"/>}
                     renderValue={(selected) => selected.join(', ')}
-                    disabled={type === 'Smazat'}
-                    sx={{ backgroundColor: type === 'Smazat' ? '#f5f5f5' : 'transparent' }}
+                    disabled={disabled}
+                    sx={fieldSx(disabled)}
                 >
-                    {projectTags.map((tag) => (
+                    {data.tags.map(({ name: tag }) => (
                         <MenuItem key={tag} value={tag}>
                             <Checkbox checked={selectedTags.includes(tag)}/>
                             <ListItemText primary={tag}/>
@@ -225,14 +195,14 @@ function ProjectForm({ categoryArr, projectTags, type }: ProjectFormProps) {
                     value={selectedCategories}
                     onChange={handleCategoryChange}
                     input={<OutlinedInput label="Kategorie"/>}
-                    renderValue={(selected) => selected.join(', ')}
-                    disabled={type === 'Smazat'}
-                    sx={{ backgroundColor: type === 'Smazat' ? '#f5f5f5' : 'transparent' }}
+                    renderValue={(selected) => selected.map(categoryLabel).join(', ')}
+                    disabled={disabled}
+                    sx={fieldSx(disabled)}
                 >
-                    {categoryArr.map((category) => (
-                        <MenuItem key={category} value={category}>
-                            <Checkbox checked={selectedCategories.includes(category)}/>
-                            <ListItemText primary={category}/>
+                    {data.categories.map(({ name, shortName }) => (
+                        <MenuItem key={shortName} value={shortName}>
+                            <Checkbox checked={selectedCategories.includes(shortName)}/>
+                            <ListItemText primary={name}/>
                         </MenuItem>
                     ))}
                 </Select>
@@ -244,34 +214,38 @@ function ProjectForm({ categoryArr, projectTags, type }: ProjectFormProps) {
                 Kontakty
             </Typography>
             <Stack direction="row" divider={<Divider orientation="vertical" flexItem/>}
-                   spacing={2} justifyContent="space-between">
+                   spacing={2} sx={{
+                justifyContent: "space-between"
+            }}>
                 <TextField
                     label="Web"
                     name="web"
                     value={formData.web}
                     onChange={handleFormChange}
-                    disabled={type === 'Smazat'}
-                    sx={{width: "544px", backgroundColor: type === 'Smazat' ? '#f5f5f5' : 'transparent' }}
+                    disabled={disabled}
+                    sx={{ width: "544px", ...fieldSx(disabled) }}
                 />
             </Stack>
 
             {/*Volitelné kontakty*/}
-            {addedContacts.map((contact) => (
-                <Stack key={contact} direction="row"
-                       justifyContent="space-between"
-                       alignItems="center"
-                       spacing={1}
-                >
+            {contacts.map((contact, index) => (
+                <Stack
+                    key={`${contact.typeName}-${index}`}
+                    direction="row"
+                    spacing={1}
+                    sx={{
+                        justifyContent: "space-between",
+                        alignItems: "center"
+                    }}>
                     <TextField
-                        label={contact}
-                        name={contact}
+                        label={contact.typeName}
                         fullWidth
-                        value={contactData[contact] || ''}
-                        onChange={handleContactChange}
-                        disabled={type === 'Smazat'}
-                        sx={{backgroundColor: type === 'Smazat' ? '#f5f5f5' : 'transparent' }}
+                        value={contact.value}
+                        onChange={event => handleContactChange(index, event.target.value)}
+                        disabled={disabled}
+                        sx={fieldSx(disabled)}
                     />
-                    <RemoveButton removeItem={() => handleContactRemove(contact)} type={type}/>
+                    <RemoveButton removeItem={() => handleContactRemove(index)} disabled={disabled}/>
                 </Stack>
             ))}
 
@@ -283,18 +257,16 @@ function ProjectForm({ categoryArr, projectTags, type }: ProjectFormProps) {
                         id="contact-type-select"
                         label="Typ kontaktu"
                         value={selectedContactType}
-                        onChange={handleContactTypeChange}
-                        disabled={type === 'Smazat'}
-                        sx={{backgroundColor: type === 'Smazat' ? '#f5f5f5' : 'transparent' }}
+                        onChange={event => setSelectedContactType(event.target.value)}
+                        disabled={disabled}
+                        sx={fieldSx(disabled)}
                     >
-                        {contactTypes.map((contact) => (
-                                !addedContacts.includes(contact) && (
-                                    <MenuItem key={contact} value={contact}>{contact}</MenuItem>
-                                ))
-                        )}
+                        {availableContactTypes.map(({ name }) => (
+                            <MenuItem key={name} value={name}>{name}</MenuItem>
+                        ))}
                     </Select>
                 </FormControl>
-                <Button onClick={handleContactAdd} disabled={type === 'Smazat'}
+                <Button onClick={handleContactAdd} disabled={disabled}
                         sx={{
                             ml: 5,
                             backgroundColor: "#83C089",
@@ -305,35 +277,17 @@ function ProjectForm({ categoryArr, projectTags, type }: ProjectFormProps) {
                             width: "300px"
                         }}
                 >
-                    <Typography variant="subtitle1" display="bloc">
+                    <Typography variant="subtitle1" sx={{
+                        display: "block"
+                    }}>
                         Přidat kontakt
                     </Typography>
                 </Button>
             </Box>
 
             <Divider/>
-            <Button type="submit" onClick={handleSubmit}
-                    sx={{
-                        backgroundColor: "#83C089",
-                        color: "white",
-                        "&:hover": {
-                            backgroundColor: "#83C089"
-                        }
-                    }}
-            >
-                <Typography variant="subtitle1" display="block">
-                    Odeslat
-                </Typography>
-            </Button>
-            {(isSubmitted || isErrored) && (
-                <Box sx={{ mt: 1 }}>
-                    <Typography color={isErrored ? "red" : "green"} fontWeight="bold">
-                        { isErrored ? "Chyba při odesílání!" : "Úspěšně odesláno!"}
-                    </Typography>
-                </Box>
-            )}
-        </>
-    )
+        </FormShell>
+    );
 }
 
 export default ProjectForm;

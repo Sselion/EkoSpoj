@@ -1,22 +1,29 @@
+using Ekospoj.Authentication;
 using Ekospoj.Data;
+using Ekospoj.Email;
+using Ekospoj.Images;
+using Microsoft.AspNetCore.Identity;
 using Microsoft.EntityFrameworkCore;
-using System.Net;
+using Microsoft.Extensions.FileProviders;
 
 var builder = WebApplication.CreateBuilder(args);
 
-//builder.Services.AddRazorPages();
-// Add services to the container.
-
 builder.Services.AddControllers();
-//builder.Services.AddControllers().AddJsonOptions(x =>
-//x.JsonSerializerOptions.ReferenceHandler = System.Text.Json.Serialization.ReferenceHandler.IgnoreCycles);
 builder.Services.AddEndpointsApiExplorer();
 
-string connStr = "Server=localhost;User ID=root;Password=toor;Database=ekospoj";
+builder.Services.AddTransient<IEmailSender, EmailSender>();
+
+string connStr = builder.Configuration.GetConnectionString("ProjectConnectionString")
+    ?? throw new InvalidOperationException("Missing configuration: ConnectionStrings:ProjectConnectionString");
 
 builder.Services.AddDbContext<ProjectDbContext>(options =>
         options.UseLazyLoadingProxies().UseMySql(connStr, ServerVersion.AutoDetect(connStr))
     );
+
+builder.Services.AddSingleton<LogoStorage>();
+
+builder.Services.AddAdminAuthentication(builder.Environment);
+
 var app = builder.Build();
 
 app.UseCors(builder => builder
@@ -34,12 +41,25 @@ if (!app.Environment.IsDevelopment())
 
 app.UseHttpsRedirection();
 app.UseStaticFiles();
+
+string logoFolder = app.Services.GetRequiredService<LogoStorage>().Folder;
+Directory.CreateDirectory(logoFolder);
+app.UseStaticFiles(new StaticFileOptions
+{
+    RequestPath = LogoStorage.UrlPath,
+    FileProvider = new PhysicalFileProvider(logoFolder),
+    OnPrepareResponse = context => context.Context.Response.Headers["X-Content-Type-Options"] = "nosniff"
+});
 app.UseRouting();
 
-app.MapControllerRoute(
-    name: "default",
-    pattern: "{controller=Home}/{action=Index}/{id?}");
+app.UseAuthentication();
+app.UseAuthorization();
+
+// Only controllers with an explicit [Route] are reachable.
+app.MapControllers();
 
 app.MapFallbackToFile("index.html");
+
+await app.SeedAdminAsync();
 
 app.Run();
