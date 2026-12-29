@@ -155,6 +155,26 @@ namespace Ekospoj.Migrations
                     b.ToTable("Tags");
                 });
 
+            modelBuilder.Entity("Ekospoj.Data.VisitCount", b =>
+                {
+                    b.Property<DateOnly>("Date")
+                        .HasColumnType("date");
+
+                    b.Property<string>("Type")
+                        .HasMaxLength(20)
+                        .HasColumnType("varchar(20)");
+
+                    b.Property<long>("ItemId")
+                        .HasColumnType("bigint");
+
+                    b.Property<int>("Views")
+                        .HasColumnType("int");
+
+                    b.HasKey("Date", "Type", "ItemId");
+
+                    b.ToTable("VisitCounts");
+                });
+
             modelBuilder.Entity("Microsoft.AspNetCore.Identity.IdentityUser", b =>
                 {
                     b.Property<string>("Id")
