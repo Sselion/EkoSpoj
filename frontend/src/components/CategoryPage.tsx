@@ -4,6 +4,7 @@ import NavTag from "./NavTag";
 import ProjectCard from "./ProjectCard";
 import { useParams, useNavigate } from "react-router-dom";
 import { Typography, Grid, Box, Skeleton } from "@mui/material";
+import { countCategoryView } from "../visits";
 
 interface CategoryPageProps {
     categories: Record<string, any>[],
@@ -23,6 +24,11 @@ function CategoryPage({ categories, projects }: CategoryPageProps) {
             navigate('/404');
         }
     }, [categoryExists, navigate, categories]);
+
+    const shownCategory = foundCategory?.shortName;
+    useEffect(() => {
+        if (shownCategory) countCategoryView(shownCategory);
+    }, [shownCategory]);
 
     return (
         <>

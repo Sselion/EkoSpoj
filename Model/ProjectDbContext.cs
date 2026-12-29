@@ -16,5 +16,6 @@ public class ProjectDbContext : IdentityUserContext<IdentityUser>
     public DbSet<Tag> Tags { get; set; }
     public DbSet<Contact> Contacts { get; set; }
     public DbSet<ContactType> ContactTypes { get; set; }
+    public DbSet<VisitCount> VisitCounts { get; set; }
 
 }

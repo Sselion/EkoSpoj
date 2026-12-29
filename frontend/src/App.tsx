@@ -7,6 +7,7 @@ import "./styles.css"
 import ErrorPage from "./components/ErrorPage";
 import Footer from "./components/Footer";
 import NavBar from "./components/NavBar";
+import { countSiteView } from "./visits";
 
 // Downloaded only when /admin is opened, visitors do not need it.
 const AdminPage = lazy(() => import("./components/admin/AdminPage"));
@@ -58,6 +59,11 @@ function App() {
     }
 
     useEffect(fetchData, []);
+
+    // Moving between pages does not load the application again, so one opening of the site is one view.
+    useEffect(() => {
+        if (!/^\/admin(\/|$)/i.test(window.location.pathname)) countSiteView();
+    }, []);
 
     return (
         <Router>
